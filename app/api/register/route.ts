@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       email: user.email
     })
 
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Registration failed' },
       { status: 500 }

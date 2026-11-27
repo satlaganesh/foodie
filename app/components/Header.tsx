@@ -2,6 +2,7 @@
 
 import { useCart } from '@/store/cart'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 export default function Header() {
   const count = useCart(state => state.count())
@@ -10,13 +11,13 @@ export default function Header() {
   return (
     <header className="bg-white border-b border-gray-100 px-4 py-3 sticky top-0 z-50">
       <div className="max-w-4xl mx-auto flex items-center justify-between">
-        <a href="/" className="text-2xl font-bold text-[#1C1C1E]">
+        <Link href="/" className="text-2xl font-bold text-[#1C1C1E]">
           f<span className="text-[#F45C2A]">OO</span>die
-        </a>
+        </Link>
         <div className="flex items-center gap-4">
-          <a href="/login" className="text-sm text-gray-500 hover:text-[#F45C2A]">
+          <Link href="/login" className="text-sm text-gray-500 hover:text-[#F45C2A]">
             Login
-          </a>
+          </Link>
           <button
             onClick={() => router.push('/cart')}
             className="relative bg-[#F45C2A] text-white px-4 py-2 rounded-xl text-sm font-semibold"

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { useCart } from '@/store/cart'
 
 const suggestions = [
@@ -53,9 +54,9 @@ export default function Home() {
           f<span style={{ color: '#F45C2A' }}>OO</span>die
         </h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <a href="/login" style={{ fontSize: '14px', color: '#888', textDecoration: 'none' }}>
+          <Link href="/login" style={{ fontSize: '14px', color: '#888', textDecoration: 'none' }}>
             Login
-          </a>
+          </Link>
           <button
             onClick={() => router.push('/cart')}
             style={{

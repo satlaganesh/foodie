@@ -2,9 +2,19 @@ import { NextRequest, NextResponse } from 'next/server'
 import Groq from 'groq-sdk'
 import { prisma } from '@/lib/prisma'
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY
-})
+type SearchFilters = {
+  dish: string | null
+  cuisine: string | null
+  maxDistanceKm: number | null
+  minRating: number | null
+  maxDeliveryFee: number | null
+  isVeg: boolean | null
+  openOnly: boolean
+}
+
+const groq = process.env.GROQ_API_KEY
+  ? new Groq({ apiKey: process.env.GROQ_API_KEY })
+  : null
 
 const systemPrompt = `You are a food ordering app search parser for Hyderabad, India.
 Extract search filters from the user's natural language input.
@@ -31,21 +41,35 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Step 1 — Send to Groq
-    const completion = await groq.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: query }
-      ],
-      temperature: 0.1
-    })
-
-    const rawText = completion.choices[0]?.message?.content || '{}'
-    console.log('Groq response:', rawText)
+    // Step 1 — Send to Groq when configured
+    let rawText = '{}'
+    if (groq) {
+      try {
+        const completion = await groq.chat.completions.create({
+          model: 'llama-3.1-8b-instant',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: query }
+          ],
+          temperature: 0.1
+        })
+        rawText = completion.choices[0]?.message?.content || '{}'
+        console.log('Groq response:', rawText)
+      } catch (error) {
+        console.error('Groq search parsing failed:', error)
+      }
+    }
 
     // Step 2 — Parse JSON
-    let filters: any = {}
+    let filters: SearchFilters = {
+      dish: null,
+      cuisine: null,
+      maxDistanceKm: null,
+      minRating: null,
+      maxDeliveryFee: null,
+      isVeg: null,
+      openOnly: false
+    }
     try {
       const cleaned = rawText
         .replace(/```json/g, '')
@@ -54,13 +78,26 @@ export async function POST(request: NextRequest) {
       filters = JSON.parse(cleaned)
     } catch {
       console.log('Could not parse filters')
-      filters = {}
+      filters = {
+        dish: null,
+        cuisine: null,
+        maxDistanceKm: null,
+        minRating: null,
+        maxDeliveryFee: null,
+        isVeg: null,
+        openOnly: false
+      }
     }
 
     console.log('Parsed filters:', filters)
 
     // Step 3 — Build database query
-    const where: any = {}
+    const where: {
+      avgRating?: { gte: number }
+      isOpen?: true
+      deliveryFee?: { lte: number }
+      OR?: Array<Record<string, unknown>>
+    } = {}
 
     if (filters.minRating) {
       where.avgRating = { gte: filters.minRating }
@@ -75,7 +112,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (filters.cuisine || filters.dish) {
-      const searchTerm = filters.cuisine || filters.dish
+      const searchTerm = (filters.cuisine || filters.dish) as string
       where.OR = [
         { cuisineTypes: { has: searchTerm } },
         { name: { contains: searchTerm, mode: 'insensitive' } }

@@ -7,7 +7,7 @@ export async function GET() {
       orderBy: { avgRating: 'desc' }
     })
     return NextResponse.json(restaurants)
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch restaurants' },
       { status: 500 }

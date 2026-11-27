@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { useCart } from '@/store/cart'
 
 type Restaurant = {
@@ -31,34 +32,54 @@ type SearchResponse = {
 }
 
 export default function SearchPage() {
-  const searchParams = useSearchParams()
-  const query = searchParams.get('q') || ''
+  const router = useRouter()
+  const [query, setQuery] = useState('')
   const [data, setData] = useState<SearchResponse | null>(null)
   const [loading, setLoading] = useState(true)
-  const [newQuery, setNewQuery] = useState(query)
-  const router = useRouter()
+  const [newQuery, setNewQuery] = useState('')
   const count = useCart(state => state.count())
 
   useEffect(() => {
+    const syncQuery = () => {
+      const currentQuery = new URLSearchParams(window.location.search).get('q') || ''
+      setQuery(currentQuery)
+      setNewQuery(currentQuery)
+    }
+    syncQuery()
+    window.addEventListener('popstate', syncQuery)
+    return () => window.removeEventListener('popstate', syncQuery)
+  }, [])
+
+  useEffect(() => {
     if (!query) return
-    setLoading(true)
+
+    const controller = new AbortController()
+
     fetch('/api/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query })
+      body: JSON.stringify({ query }),
+      signal: controller.signal
     })
       .then(res => res.json())
       .then(data => {
         setData(data)
         setLoading(false)
       })
-      .catch(() => setLoading(false))
+      .catch(() => {
+        setLoading(false)
+      })
+
+    return () => controller.abort()
   }, [query])
 
-  function handleSearch(e: React.FormEvent) {
+  function handleSearch(e: import('react').FormEvent) {
     e.preventDefault()
     if (newQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(newQuery)}`)
+      setLoading(true)
+      const url = `/search?q=${encodeURIComponent(newQuery.trim())}`
+      window.history.pushState(null, '', url)
+      setQuery(newQuery.trim())
     }
   }
 
@@ -77,7 +98,7 @@ export default function SearchPage() {
         top: 0,
         zIndex: 50
       }}>
-        <a href="/" style={{
+        <Link href="/" style={{
           fontSize: '22px',
           fontWeight: 'bold',
           textDecoration: 'none',
@@ -85,7 +106,7 @@ export default function SearchPage() {
           flexShrink: 0
         }}>
           f<span style={{ color: '#F45C2A' }}>OO</span>die
-        </a>
+        </Link>
 
         <form onSubmit={handleSearch} style={{ flex: 1, display: 'flex', gap: '8px' }}>
           <input
@@ -212,7 +233,7 @@ export default function SearchPage() {
         {!loading && data && (
           <p style={{ color: '#888', fontSize: '13px', marginBottom: '20px' }}>
             {data.total} restaurant{data.total !== 1 ? 's' : ''} found
-            <span style={{ color: '#F45C2A', fontWeight: '500' }}> for "{query}"</span>
+            <span style={{ color: '#F45C2A', fontWeight: '500' }}> for &quot;{query}&quot;</span>
           </p>
         )}
 
@@ -288,7 +309,7 @@ export default function SearchPage() {
                     <span>🚴 ₹{r.deliveryFee}</span>
                     <span>{r.isOpen ? '🟢 Open' : '🔴 Closed'}</span>
                   </div>
-                  <a
+                  <Link
                     href={`/restaurant/${r.id}`}
                     style={{
                       display: 'block',
@@ -304,7 +325,7 @@ export default function SearchPage() {
                     }}
                   >
                     View Menu →
-                  </a>
+                  </Link>
                 </div>
               </div>
             ))}

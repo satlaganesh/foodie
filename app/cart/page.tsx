@@ -2,9 +2,10 @@
 
 import { useCart } from '@/store/cart'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, total, clearCart } = useCart()
+  const { items, updateQuantity, total, clearCart } = useCart()
   const router = useRouter()
 
   if (items.length === 0) return (
@@ -19,9 +20,9 @@ export default function CartPage() {
         alignItems: 'center',
         justifyContent: 'space-between'
       }}>
-        <a href="/" style={{ fontSize: '22px', fontWeight: 'bold', textDecoration: 'none', color: '#1C1C1E' }}>
+        <Link href="/" style={{ fontSize: '22px', fontWeight: 'bold', textDecoration: 'none', color: '#1C1C1E' }}>
           f<span style={{ color: '#F45C2A' }}>OO</span>die
-        </a>
+        </Link>
       </nav>
 
       <div style={{
@@ -67,9 +68,9 @@ export default function CartPage() {
         top: 0,
         zIndex: 50
       }}>
-        <a href="/" style={{ fontSize: '22px', fontWeight: 'bold', textDecoration: 'none', color: '#1C1C1E' }}>
+        <Link href="/" style={{ fontSize: '22px', fontWeight: 'bold', textDecoration: 'none', color: '#1C1C1E' }}>
           f<span style={{ color: '#F45C2A' }}>OO</span>die
-        </a>
+        </Link>
         <button
           onClick={() => router.back()}
           style={{

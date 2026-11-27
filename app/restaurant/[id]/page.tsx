@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { useCart } from '@/store/cart'
 import { useRouter } from 'next/navigation'
 
@@ -71,11 +72,11 @@ export default function RestaurantPage({ params }: { params: Promise<{ id: strin
         top: 0,
         zIndex: 50
       }}>
-        <a href="/" style={{ fontSize: '22px', fontWeight: 'bold', textDecoration: 'none', color: '#1C1C1E' }}>
+        <Link href="/" style={{ fontSize: '22px', fontWeight: 'bold', textDecoration: 'none', color: '#1C1C1E' }}>
           f<span style={{ color: '#F45C2A' }}>OO</span>die
-        </a>
+        </Link>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <a href="/login" style={{ fontSize: '14px', color: '#888', textDecoration: 'none' }}>Login</a>
+          <Link href="/login" style={{ fontSize: '14px', color: '#888', textDecoration: 'none' }}>Login</Link>
           <button
             onClick={() => router.push('/cart')}
             style={{
